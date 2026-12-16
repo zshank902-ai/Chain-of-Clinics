@@ -63,8 +63,10 @@ function main() {
   }
 
   const port = String(childEnv.PORT || "3000");
-  const host = childEnv.HOSTNAME || "0.0.0.0";
-  console.log(`[render-start] Starting Next.js on http://${host}:${port}...`);
+  const host = childEnv.BIND_HOST || "0.0.0.0";
+  console.log(
+    `[render-start] Starting Next.js on http://${host}:${port} (env HOSTNAME=${process.env.HOSTNAME ?? "unset"})...`
+  );
 
   const server = spawn(process.execPath, [nextBin, "start", "-H", host, "-p", port], {
     stdio: "inherit",
