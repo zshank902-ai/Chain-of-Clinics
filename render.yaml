@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: chain-of-clinics
+    runtime: node
+    plan: free
+    region: oregon
+    branch: main
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run start:render
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.17.1"
+      - key: DATABASE_URL
+        value: "file:./dev.db"
+      - key: AUTH_SECRET
+        generateValue: true
+      - key: FORCE_SECURE_COOKIES
+        value: "true"
+      - key: DISABLE_DEMO_CREDENTIALS
+        value: "true"

@@ -121,3 +121,22 @@ See [CREDENTIALS.md](./CREDENTIALS.md) for all seeded demo emails and passwords 
    npm run build
    npm run test:e2e
    ```
+
+---
+
+## 6. Deploy on Render
+
+This repository includes [render.yaml](./render.yaml) and an idempotent boot script ([scripts/render-start.mjs](./scripts/render-start.mjs)) that runs Prisma migrations and seeds baseline clinic data automatically on first start.
+
+### Option A: 1-Click Blueprint Deploy
+1. Sign in to [Render](https://dashboard.render.com) and click **New + -> Blueprint**.
+2. Connect repository `zshank902-ai/Chain-of-Clinics` (`main` branch).
+3. Render reads `render.yaml`, generates `AUTH_SECRET`, builds the app, checks `/api/health`, and launches on the **Free** plan.
+
+### Option B: Manual Render Web Service
+- **Runtime:** Node (`22.x`)
+- **Build Command:** `npm ci --include=dev && npm run build`
+- **Start Command:** `npm run start:render`
+- **Health Check Path:** `/api/health`
+- **Environment Variables:** `DATABASE_URL=file:./dev.db`, `AUTH_SECRET=<64-char hex>`, `FORCE_SECURE_COOKIES=true`, `DISABLE_DEMO_CREDENTIALS=true`
+- *(Note: Render Free plan uses an ephemeral filesystem so SQLite re-seeds automatically on restart; for permanent storage across deploys on a paid Render plan, attach a Persistent Disk at `/var/data` and set `DATABASE_URL=file:/var/data/clinic.db`.)*

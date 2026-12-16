@@ -2,10 +2,15 @@
   "name": "chain-of-clinics",
   "version": "0.1.0",
   "private": true,
+  "engines": {
+    "node": "22.x"
+  },
   "scripts": {
     "dev": "next dev --webpack",
-    "build": "next build --webpack",
+    "postinstall": "prisma generate --config prisma7.config.ts",
+    "build": "prisma generate --config prisma7.config.ts && next build --webpack",
     "start": "next start",
+    "start:render": "node scripts/render-start.mjs",
     "lint": "eslint",
     "test": "vitest run",
     "test:e2e": "node scripts/run-e2e.mjs",
