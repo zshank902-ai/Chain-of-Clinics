@@ -1,0 +1,460 @@
+{
+  "fetchedAt": "2026-12-05T07:10:21.716Z",
+  "source": "CMS NPPES NPI Registry API v2.1",
+  "query": {
+    "city": "Chicago",
+    "state": "IL",
+    "clinicTarget": 5,
+    "doctorTarget": 22
+  },
+  "clinics": [
+    {
+      "npi": "1790472355",
+      "code": "IL-1",
+      "name": "1863fwd Care 2 Care Nfp",
+      "address": "243 W 95th St, Chicago, IL 60628",
+      "zip": "60628",
+      "phone": "(708) 491-3303",
+      "openTime": "08:00",
+      "closeTime": "18:00"
+    },
+    {
+      "npi": "1518607696",
+      "code": "IL-2",
+      "name": "2001-15 N Parkside LLC",
+      "address": "405 N Wabash Ave Ste P2-a, Chicago, IL 60611",
+      "zip": "60611",
+      "phone": "(312) 955-4005",
+      "openTime": "08:00",
+      "closeTime": "18:00"
+    },
+    {
+      "npi": "1538850276",
+      "code": "IL-3",
+      "name": "312 Psych Services Pllc",
+      "address": "3532 W Kolmar Ave, Chicago, IL 60641",
+      "zip": "60641",
+      "phone": "(312) 248-3655",
+      "openTime": "08:00",
+      "closeTime": "18:00"
+    },
+    {
+      "npi": "1144803438",
+      "code": "IL-4",
+      "name": "4d Care Assist Foundation",
+      "address": "401 N Michigan Ave, Suite 1740, Chicago, IL 60611",
+      "zip": "60611",
+      "phone": "(224) 633-9472",
+      "openTime": "08:00",
+      "closeTime": "18:00"
+    },
+    {
+      "npi": "1881371979",
+      "code": "IL-5",
+      "name": "4gconcepts",
+      "address": "2608 W 100th St, Chicago, IL 60655",
+      "zip": "60655",
+      "phone": "(773) 612-4784",
+      "openTime": "08:00",
+      "closeTime": "18:00"
+    }
+  ],
+  "doctors": [
+    {
+      "npi": "1790366342",
+      "name": "Dr. Nikka Abaricia, MD",
+      "email": "dr.abaricia.6342@clinic.local",
+      "specialty": "Family Medicine",
+      "clinicCode": "IL-1",
+      "slotDurationMin": 20,
+      "bio": "NPI 1790366342 · Family Medicine · IL Lic #036169684",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1346827870",
+      "name": "Dr. Majed Abbas, MD",
+      "email": "dr.abbas.7870@clinic.local",
+      "specialty": "Family Medicine",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 20,
+      "bio": "NPI 1346827870 · Family Medicine · IL Lic #125.077843",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1609612522",
+      "name": "Dr. Mohemmed Abbas",
+      "email": "dr.abbas.2522@clinic.local",
+      "specialty": "Family Medicine",
+      "clinicCode": "IL-3",
+      "slotDurationMin": 20,
+      "bio": "NPI 1609612522 · Family Medicine · IL Lic #125083758",
+      "days": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1538578075",
+      "name": "Dr. Mohamed Abdalaziz, MD",
+      "email": "dr.abdalaziz.8075@clinic.local",
+      "specialty": "Family Medicine",
+      "clinicCode": "IL-4",
+      "slotDurationMin": 20,
+      "bio": "NPI 1538578075 · Family Medicine · MO Lic #2018009387",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1356872006",
+      "name": "Dr. Hasan Abad, DO",
+      "email": "dr.abad.2006@clinic.local",
+      "specialty": "Hospitalist",
+      "clinicCode": "IL-5",
+      "slotDurationMin": 20,
+      "bio": "NPI 1356872006 · Hospitalist · IL Lic #036154676",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1336712199",
+      "name": "Dr. Elias Abate, MD",
+      "email": "dr.abate.2199@clinic.local",
+      "specialty": "Internal Medicine",
+      "clinicCode": "IL-1",
+      "slotDurationMin": 20,
+      "bio": "NPI 1336712199 · Internal Medicine · IL Lic #125077620",
+      "days": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1174963920",
+      "name": "Dr. Maliha Abbas, DO",
+      "email": "dr.abbas.3920@clinic.local",
+      "specialty": "Internal Medicine",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 20,
+      "bio": "NPI 1174963920 · Internal Medicine · IL Lic #036152455",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1427078872",
+      "name": "Dr. Zareena Abbas, MD",
+      "email": "dr.abbas.8872@clinic.local",
+      "specialty": "Internal Medicine",
+      "clinicCode": "IL-3",
+      "slotDurationMin": 20,
+      "bio": "NPI 1427078872 · Internal Medicine · IL Lic #036068929",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1538620182",
+      "name": "Dr. Chidimma Acholonu, MD MPH",
+      "email": "dr.acholonu.0182@clinic.local",
+      "specialty": "Pediatrics",
+      "clinicCode": "IL-4",
+      "slotDurationMin": 20,
+      "bio": "NPI 1538620182 · Pediatrics · IL Lic #125.074988",
+      "days": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1427073352",
+      "name": "Dr. Pranshu Adavadkar, MD",
+      "email": "dr.adavadkar.3352@clinic.local",
+      "specialty": "Pediatrics",
+      "clinicCode": "IL-5",
+      "slotDurationMin": 20,
+      "bio": "NPI 1427073352 · Pediatrics · IL Lic #036116217",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1851341119",
+      "name": "Dr. Mark Adler, MD",
+      "email": "dr.adler.1119@clinic.local",
+      "specialty": "Pediatrics, Pediatric Emergency Medicine",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 20,
+      "bio": "NPI 1851341119 · Pediatrics, Pediatric Emergency Medicine · IL Lic #036104930",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1932141777",
+      "name": "Dr. Ghanshyam Agarwal, MD",
+      "email": "dr.agarwal.1777@clinic.local",
+      "specialty": "Pediatrics, Neonatal-Perinatal Medicine",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 20,
+      "bio": "NPI 1932141777 · Pediatrics, Neonatal-Perinatal Medicine · IL Lic #036100144",
+      "days": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1417996257",
+      "name": "Dr. Nicolaos Abariotis, MD",
+      "email": "dr.abariotis.6257@clinic.local",
+      "specialty": "Internal Medicine, Cardiovascular Disease",
+      "clinicCode": "IL-3",
+      "slotDurationMin": 30,
+      "bio": "NPI 1417996257 · Internal Medicine, Cardiovascular Disease · IL Lic #036085341",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1922462647",
+      "name": "Dr. Owais Abdul-kafi, MD",
+      "email": "dr.abdulkafi.2647@clinic.local",
+      "specialty": "Internal Medicine, Interventional Cardiology",
+      "clinicCode": "IL-4",
+      "slotDurationMin": 30,
+      "bio": "NPI 1922462647 · Internal Medicine, Interventional Cardiology · IL Lic #036147604",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1194254334",
+      "name": "Dr. Zaid Abood, MD",
+      "email": "dr.abood.4334@clinic.local",
+      "specialty": "Hospitalist",
+      "clinicCode": "IL-5",
+      "slotDurationMin": 20,
+      "bio": "NPI 1194254334 · Hospitalist · WI Lic #73651",
+      "days": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1730225442",
+      "name": "Dr. Anil Abraham, MD",
+      "email": "dr.abraham.5442@clinic.local",
+      "specialty": "Anesthesiology",
+      "clinicCode": "IL-1",
+      "slotDurationMin": 20,
+      "bio": "NPI 1730225442 · Anesthesiology · OH Lic #35.149429",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1376751255",
+      "name": "Dr. Beth Adams, MD",
+      "email": "dr.adams.1255@clinic.local",
+      "specialty": "Dermatology",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 20,
+      "bio": "NPI 1376751255 · Dermatology · IL Lic #036122766",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1366784910",
+      "name": "Dr. Sarah Adams, MD",
+      "email": "dr.adams.4910@clinic.local",
+      "specialty": "Dermatology",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 20,
+      "bio": "NPI 1366784910 · Dermatology · IL Lic #036.143493",
+      "days": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1366823544",
+      "name": "Dr. Oyinade Aderibigbe, MD",
+      "email": "dr.aderibigbe.3544@clinic.local",
+      "specialty": "Dermatology",
+      "clinicCode": "IL-4",
+      "slotDurationMin": 20,
+      "bio": "NPI 1366823544 · Dermatology · IL Lic #036149563",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1770129751",
+      "name": "Dr. Prachi Aggarwal",
+      "email": "dr.aggarwal.9751@clinic.local",
+      "specialty": "Dermatology",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 20,
+      "bio": "NPI 1770129751 · Dermatology · IL Lic #125079773",
+      "days": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1861621351",
+      "name": "Dr. Jeffrey Ackerman",
+      "email": "dr.ackerman.1351@clinic.local",
+      "specialty": "Orthopaedic Surgery",
+      "clinicCode": "IL-1",
+      "slotDurationMin": 30,
+      "bio": "NPI 1861621351 · Orthopaedic Surgery · IL Lic #036-138023",
+      "days": [
+        1,
+        2,
+        3,
+        5,
+        6
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    },
+    {
+      "npi": "1467340364",
+      "name": "Dr. Jakob Ackermann, MD",
+      "email": "dr.ackermann.0364@clinic.local",
+      "specialty": "Orthopaedic Surgery, Sports Medicine",
+      "clinicCode": "IL-2",
+      "slotDurationMin": 30,
+      "bio": "NPI 1467340364 · Orthopaedic Surgery, Sports Medicine · IL Lic #125.087025",
+      "days": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "startTime": "09:00",
+      "endTime": "17:00"
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+@import "tailwindcss";
+@source "../../frontend";
+@source "../../src/app";
+
+:root {
+  --font-newsreader: "Newsreader";
+  --font-jakarta: "Plus Jakarta Sans";
+  --font-ibm-mono: "IBM Plex Mono";
+
+  --bg-canvas: #F6F5F0;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #EFEDE6;
+  --border-hairline: #E2E0D8;
+  --border-strong: #C9C5B8;
+
+  --text-primary: #18181B;
+  --text-secondary: #52525B;
+  --text-muted: #71717A;
+
+  --brand-primary: #0F4C5C;
+  --brand-primary-hover: #0B3945;
+  --brand-tint: #E6F0F2;
+
+  --accent-warm: #C85A17;
+  --accent-warm-tint: #FDF1E9;
+
+  --status-success: #1F6F50;
+  --status-success-bg: #E8F4EE;
+  --status-warning: #9A5B13;
+  --status-warning-bg: #FCF3E3;
+  --status-danger: #A62626;
+  --status-danger-bg: #FCEBEB;
+  --status-neutral: #475569;
+  --status-neutral-bg: #EEF1F4;
+}
+
+@theme inline {
+  --color-background: var(--bg-canvas);
+  --color-foreground: var(--text-primary);
+  --font-serif: var(--font-newsreader), Georgia, Cambria, serif;
+  --font-sans: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  --font-mono: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+}
+
+@layer base {
+  html,
+  body {
+    background-color: var(--bg-canvas);
+    color: var(--text-primary);
+    font-family: var(--font-jakarta), system-ui, -apple-system, sans-serif;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  select:not(:disabled) {
+    cursor: pointer;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--brand-primary);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--brand-tint);
+    color: var(--brand-primary);
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+.font-editorial {
+  font-family: var(--font-newsreader), Georgia, Cambria, serif;
+}
+
+.font-code {
+  font-family: var(--font-ibm-mono), ui-monospace, SFMono-Regular, monospace;
+  font-variant-numeric: tabular-nums;
+}

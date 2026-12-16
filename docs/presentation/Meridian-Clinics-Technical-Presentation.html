@@ -1,0 +1,2165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Meridian Clinics: Technical Architecture &amp; System Walkthrough</title>
+
+  <!-- Meridian Clinical Editorial Typography -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
+    rel="stylesheet"
+  />
+
+  <style>
+    /* ===========================================
+       MERIDIAN CLINICAL EDITORIAL TOKENS
+       Modify palette variables here to re-theme the full deck.
+       =========================================== */
+    :root {
+      --bg-canvas: #F6F5F0;
+      --bg-surface: #FFFFFF;
+      --bg-subtle: #EFEDE6;
+      --bg-tinted: #E6F0F2;
+      --bg-dark: #0B3945;
+
+      --text-primary: #18181B;
+      --text-secondary: #52525B;
+      --text-muted: #71717A;
+
+      --brand-primary: #0F4C5C;
+      --accent-warm: #C85A17;
+      --accent-warm-tint: #FDF1E9;
+      --status-success: #1F6F50;
+      --status-success-bg: #E8F4EE;
+
+      --border-hairline: #E2E0D8;
+      --border-strong: #C9C5B8;
+
+      --font-serif: "Newsreader", Georgia, serif;
+      --font-sans: "Plus Jakarta Sans", -apple-system, sans-serif;
+      --font-mono: "IBM Plex Mono", ui-monospace, monospace;
+
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --duration-reveal: 0.55s;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    /* ===========================================
+       MANDATORY VIEWPORT BASE STYLES (viewport-base.css)
+       =========================================== */
+    /* ===========================================
+       VIEWPORT FITTING: MANDATORY BASE STYLES
+       Include this ENTIRE file in every presentation.
+       These styles ensure slides fit exactly in the viewport.
+       =========================================== */
+    
+    /* 1. Lock html/body to viewport */
+    html, body {
+        height: 100%;
+        overflow-x: hidden;
+    }
+    
+    html {
+        scroll-snap-type: y mandatory;
+        scroll-behavior: smooth;
+    }
+    
+    /* 2. Each slide = exact viewport height */
+    .slide {
+        width: 100vw;
+        height: 100vh;
+        height: 100dvh; /* Dynamic viewport height for mobile browsers */
+        overflow: hidden; /* CRITICAL: Prevent ANY overflow */
+        scroll-snap-align: start;
+        display: flex;
+        flex-direction: column;
+        position: relative;
+    }
+    
+    /* 3. Content container with flex for centering */
+    .slide-content {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        max-height: 100%;
+        overflow: hidden; /* Double-protection against overflow */
+        padding: var(--slide-padding);
+    }
+    
+    /* 4. ALL typography uses clamp() for responsive scaling */
+    :root {
+        /* Titles scale from mobile to desktop */
+        --title-size: clamp(1.5rem, 5vw, 4rem);
+        --h2-size: clamp(1.25rem, 3.5vw, 2.5rem);
+        --h3-size: clamp(1rem, 2.5vw, 1.75rem);
+    
+        /* Body text */
+        --body-size: clamp(0.75rem, 1.5vw, 1.125rem);
+        --small-size: clamp(0.65rem, 1vw, 0.875rem);
+    
+        /* Spacing scales with viewport */
+        --slide-padding: clamp(1rem, 4vw, 4rem);
+        --content-gap: clamp(0.5rem, 2vw, 2rem);
+        --element-gap: clamp(0.25rem, 1vw, 1rem);
+    }
+    
+    /* 5. Cards/containers use viewport-relative max sizes */
+    .card, .container, .content-box {
+        max-width: min(90vw, 1000px);
+        max-height: min(80vh, 700px);
+    }
+    
+    /* 6. Lists auto-scale with viewport */
+    .feature-list, .bullet-list {
+        gap: clamp(0.4rem, 1vh, 1rem);
+    }
+    
+    .feature-list li, .bullet-list li {
+        font-size: var(--body-size);
+        line-height: 1.4;
+    }
+    
+    /* 7. Grids adapt to available space */
+    .grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(min(100%, 250px), 1fr));
+        gap: clamp(0.5rem, 1.5vw, 1rem);
+    }
+    
+    /* 8. Images constrained to viewport */
+    img, .image-container {
+        max-width: 100%;
+        max-height: min(50vh, 400px);
+        object-fit: contain;
+    }
+    
+    /* ===========================================
+       RESPONSIVE BREAKPOINTS
+       Aggressive scaling for smaller viewports
+       =========================================== */
+    
+    /* Short viewports (< 700px height) */
+    @media (max-height: 700px) {
+        :root {
+            --slide-padding: clamp(0.75rem, 3vw, 2rem);
+            --content-gap: clamp(0.4rem, 1.5vw, 1rem);
+            --title-size: clamp(1.25rem, 4.5vw, 2.5rem);
+            --h2-size: clamp(1rem, 3vw, 1.75rem);
+        }
+    }
+    
+    /* Very short viewports (< 600px height) */
+    @media (max-height: 600px) {
+        :root {
+            --slide-padding: clamp(0.5rem, 2.5vw, 1.5rem);
+            --content-gap: clamp(0.3rem, 1vw, 0.75rem);
+            --title-size: clamp(1.1rem, 4vw, 2rem);
+            --body-size: clamp(0.7rem, 1.2vw, 0.95rem);
+        }
+    
+        /* Hide non-essential elements */
+        .nav-dots, .keyboard-hint, .decorative {
+            display: none;
+        }
+    }
+    
+    /* Extremely short (landscape phones, < 500px height) */
+    @media (max-height: 500px) {
+        :root {
+            --slide-padding: clamp(0.4rem, 2vw, 1rem);
+            --title-size: clamp(1rem, 3.5vw, 1.5rem);
+            --h2-size: clamp(0.9rem, 2.5vw, 1.25rem);
+            --body-size: clamp(0.65rem, 1vw, 0.85rem);
+        }
+    }
+    
+    /* Narrow viewports (< 600px width) */
+    @media (max-width: 600px) {
+        :root {
+            --title-size: clamp(1.25rem, 7vw, 2.5rem);
+        }
+    
+        /* Stack grids vertically */
+        .grid {
+            grid-template-columns: 1fr;
+        }
+    }
+    
+    /* ===========================================
+       REDUCED MOTION
+       Respect user preferences
+       =========================================== */
+    @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after {
+            animation-duration: 0.01ms !important;
+            transition-duration: 0.2s !important;
+        }
+    
+        html {
+            scroll-behavior: auto;
+        }
+    }
+    
+
+    /* ===========================================
+       MERIDIAN ARCHITECTURAL CANVAS & TYPOGRAPHY
+       =========================================== */
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .slide {
+      background-color: var(--bg-canvas);
+      background-image:
+        radial-gradient(ellipse at 92% 8%, rgba(15, 76, 92, 0.06) 0%, transparent 48%),
+        radial-gradient(ellipse at 6% 94%, rgba(200, 90, 23, 0.045) 0%, transparent 45%),
+        linear-gradient(rgba(24, 24, 27, 0.025) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(24, 24, 27, 0.025) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 48px 48px, 48px 48px;
+      border-bottom: 1px solid var(--border-hairline);
+    }
+
+    .slide-content {
+      max-width: min(94vw, 1240px);
+      width: 100%;
+      margin: 0 auto;
+      padding: var(--slide-padding) clamp(1.25rem, 4vw, 4rem);
+      justify-content: space-between;
+      gap: clamp(0.55rem, 1.4vh, 1.2rem);
+    }
+
+    .cover-slide .slide-content {
+      justify-content: center;
+      gap: clamp(1rem, 2.5vh, 2.25rem);
+    }
+
+    /* ===========================================
+       PROGRESS BAR & RIGHT-EDGE NAV DOTS
+       =========================================== */
+    .progress-bar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 3px;
+      width: 0%;
+      background: linear-gradient(90deg, var(--brand-primary), var(--accent-warm));
+      z-index: 9000;
+      transition: width 0.25s ease;
+    }
+
+    .nav-dots {
+      position: fixed;
+      right: clamp(0.6rem, 1.4vw, 1.25rem);
+      top: 50%;
+      transform: translateY(-50%);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(4px, 0.65vh, 7px);
+      z-index: 8000;
+      padding: 6px;
+      border-radius: 999px;
+      background: rgba(246, 245, 240, 0.85);
+      border: 1px solid var(--border-hairline);
+    }
+
+    .nav-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      padding: 0;
+    }
+
+    .nav-dot.active {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      transform: scale(1.35);
+    }
+
+    /* ===========================================
+       REVEAL ENTRANCE ANIMATIONS
+       =========================================== */
+    .reveal {
+      opacity: 0;
+      transform: translateY(18px);
+      transition:
+        opacity var(--duration-reveal) var(--ease-out-expo),
+        transform var(--duration-reveal) var(--ease-out-expo);
+    }
+
+    .slide.visible .reveal {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .slide.visible .reveal:nth-child(2) { transition-delay: 0.08s; }
+    .slide.visible .reveal:nth-child(3) { transition-delay: 0.16s; }
+    .slide.visible .reveal:nth-child(4) { transition-delay: 0.24s; }
+
+    /* ===========================================
+       HEADER, KICKER & SLIDE FOLIO
+       =========================================== */
+    .slide-header {
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: clamp(0.45rem, 1.1vh, 0.85rem);
+      flex-shrink: 0;
+    }
+
+    .slide-header-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: clamp(0.2rem, 0.5vh, 0.4rem);
+    }
+
+    .kicker {
+      font-family: var(--font-mono);
+      font-size: clamp(0.62rem, 0.9vw, 0.78rem);
+      font-weight: 600;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--brand-primary);
+    }
+
+    .slide-folio {
+      font-family: var(--font-mono);
+      font-size: clamp(0.62rem, 0.9vw, 0.78rem);
+      color: var(--text-muted);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      padding: 2px 8px;
+      border-radius: 4px;
+    }
+
+    .slide-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(1.35rem, 2.9vw, 2.35rem);
+      line-height: 1.12;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+    }
+
+    .slide-subtitle {
+      margin-top: clamp(0.2rem, 0.6vh, 0.45rem);
+      font-size: clamp(0.78rem, 1.18vw, 0.98rem);
+      line-height: 1.4;
+      color: var(--text-secondary);
+      max-width: 78ch;
+    }
+
+    /* ===========================================
+       COVER SLIDE COMPONENTS
+       =========================================== */
+    .cover-shell {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(1rem, 2.8vh, 2.25rem);
+    }
+
+    .brand-lockup {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 1vw, 0.85rem);
+      margin-bottom: clamp(0.5rem, 1.4vh, 1rem);
+    }
+
+    .brand-mark {
+      width: clamp(28px, 3vw, 38px);
+      height: clamp(28px, 3vw, 38px);
+      border-radius: 6px;
+      background: var(--brand-primary);
+      border: 1px solid var(--bg-dark);
+      color: #FFFFFF;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-mark svg {
+      width: 58%;
+      height: 58%;
+    }
+
+    .cover-title {
+      font-family: var(--font-serif);
+      font-weight: 500;
+      font-size: clamp(2rem, 4.6vw, 3.75rem);
+      line-height: 1.05;
+      letter-spacing: -0.025em;
+      color: var(--text-primary);
+      max-width: 22ch;
+    }
+
+    .cover-subtitle {
+      margin-top: clamp(0.5rem, 1.3vh, 1rem);
+      font-size: clamp(0.88rem, 1.45vw, 1.18rem);
+      line-height: 1.45;
+      color: var(--text-secondary);
+      max-width: 64ch;
+    }
+
+    .cover-meta-bar {
+      margin-top: clamp(0.75rem, 1.8vh, 1.35rem);
+      display: flex;
+      flex-wrap: wrap;
+      gap: clamp(0.4rem, 0.8vw, 0.65rem);
+    }
+
+    .meta-pill {
+      font-family: var(--font-mono);
+      font-size: clamp(0.62rem, 0.88vw, 0.76rem);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      color: var(--text-secondary);
+      padding: clamp(0.25rem, 0.5vh, 0.4rem) clamp(0.5rem, 0.9vw, 0.8rem);
+      border-radius: 4px;
+    }
+
+    .cover-stats {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(0.6rem, 1.4vw, 1.1rem);
+    }
+
+    .stat-tile {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-top: 3px solid var(--brand-primary);
+      border-radius: 6px;
+      padding: clamp(0.7rem, 1.6vh, 1.2rem) clamp(0.75rem, 1.4vw, 1.1rem);
+    }
+
+    .stat-tile:last-child {
+      border-top-color: var(--accent-warm);
+    }
+
+    .stat-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: clamp(1.35rem, 2.6vw, 2.2rem);
+      color: var(--text-primary);
+      line-height: 1.05;
+    }
+
+    .stat-label {
+      margin-top: clamp(0.25rem, 0.6vh, 0.45rem);
+      font-size: clamp(0.68rem, 0.95vw, 0.82rem);
+      color: var(--text-secondary);
+      line-height: 1.3;
+    }
+
+    /* ===========================================
+       CARD GRIDS, SPLIT PANELS & TABLES
+       =========================================== */
+    .grid-2x2 {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(0.65rem, 1.4vw, 1.15rem);
+      align-content: center;
+    }
+
+    .grid-3col {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: clamp(0.65rem, 1.4vw, 1.15rem);
+      align-content: center;
+    }
+
+    .split-2col {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(0.75rem, 1.6vw, 1.35rem);
+      align-items: stretch;
+    }
+
+    .code-split-grid {
+      flex: 1;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: clamp(0.75rem, 1.6vw, 1.35rem);
+      align-items: stretch;
+    }
+
+    .panel-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: clamp(0.75rem, 1.8vh, 1.3rem) clamp(0.85rem, 1.6vw, 1.35rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: clamp(0.3rem, 0.8vh, 0.55rem);
+      max-height: 100%;
+      overflow: hidden;
+    }
+
+    .panel-card-accent {
+      border-left: 3px solid var(--brand-primary);
+    }
+
+    .panel-card-tinted {
+      background: linear-gradient(180deg, var(--bg-surface) 0%, #F9FBFA 100%);
+      border-color: #C7DCE0;
+    }
+
+    .card-tag {
+      font-family: var(--font-mono);
+      font-size: clamp(0.58rem, 0.82vw, 0.7rem);
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      color: var(--accent-warm);
+      text-transform: uppercase;
+    }
+
+    .card-heading, .split-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: clamp(0.95rem, 1.45vw, 1.24rem);
+      color: var(--text-primary);
+      line-height: 1.2;
+    }
+
+    .route-title {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: clamp(0.78rem, 1.15vw, 0.96rem);
+      color: var(--brand-primary);
+      line-height: 1.25;
+      border-bottom: 1px solid var(--border-hairline);
+      padding-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
+    }
+
+    .card-body {
+      font-size: clamp(0.74rem, 1.08vw, 0.92rem);
+      line-height: 1.46;
+      color: var(--text-secondary);
+    }
+
+    .editorial-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.4rem, 1.05vh, 0.75rem);
+      margin-top: clamp(0.15rem, 0.4vh, 0.35rem);
+    }
+
+    .editorial-list li {
+      position: relative;
+      padding-left: clamp(0.85rem, 1.4vw, 1.15rem);
+      font-size: clamp(0.73rem, 1.06vw, 0.9rem);
+      line-height: 1.42;
+      color: var(--text-secondary);
+    }
+
+    .editorial-list li::before {
+      content: "";
+      position: absolute;
+      left: 0;
+      top: 0.52em;
+      width: 6px;
+      height: 6px;
+      border-radius: 1px;
+      background: var(--brand-primary);
+    }
+
+    .compact-list li {
+      font-size: clamp(0.7rem, 1.0vw, 0.86rem);
+      line-height: 1.38;
+    }
+
+    /* ===========================================
+       TABLES, ARCHITECTURE LAYERS, SCHEMA & FLOW
+       =========================================== */
+    .table-frame {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .spec-table {
+      width: 100%;
+      border-collapse: collapse;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      overflow: hidden;
+    }
+
+    .spec-table th {
+      background: var(--bg-subtle);
+      text-align: left;
+      font-family: var(--font-mono);
+      font-size: clamp(0.62rem, 0.88vw, 0.76rem);
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-secondary);
+      padding: clamp(0.45rem, 1.05vh, 0.72rem) clamp(0.55rem, 1vw, 0.9rem);
+      border-bottom: 1px solid var(--border-strong);
+    }
+
+    .spec-table td {
+      font-size: clamp(0.72rem, 1.04vw, 0.88rem);
+      color: var(--text-primary);
+      padding: clamp(0.42rem, 0.98vh, 0.68rem) clamp(0.55rem, 1vw, 0.9rem);
+      border-bottom: 1px solid var(--border-hairline);
+      vertical-align: middle;
+    }
+
+    .spec-table tbody tr:last-child td {
+      border-bottom: none;
+    }
+
+    .compact-table td, .compact-table th {
+      font-size: clamp(0.64rem, 0.92vw, 0.78rem);
+      padding: clamp(0.36rem, 0.88vh, 0.6rem) clamp(0.45rem, 0.85vw, 0.75rem);
+    }
+
+    .cell-code, .cell-mono {
+      font-family: var(--font-mono);
+      font-size: clamp(0.65rem, 0.92vw, 0.79rem);
+      color: var(--brand-primary);
+    }
+
+    .cell-strong {
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .arch-stack {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(0.45rem, 1.05vh, 0.75rem);
+    }
+
+    .arch-layer {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 4px solid var(--brand-primary);
+      border-radius: 6px;
+      padding: clamp(0.55rem, 1.25vh, 0.9rem) clamp(0.8rem, 1.4vw, 1.2rem);
+      display: grid;
+      grid-template-columns: auto 1.1fr 1.3fr;
+      align-items: center;
+      gap: clamp(0.65rem, 1.4vw, 1.25rem);
+    }
+
+    .arch-layer-2 { border-left-color: var(--accent-warm); }
+    .arch-layer-3 { border-left-color: var(--brand-primary); }
+    .arch-layer-4 { border-left-color: var(--status-success); }
+
+    .arch-index {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      font-size: clamp(0.75rem, 1.1vw, 0.95rem);
+      color: var(--text-muted);
+    }
+
+    .arch-name {
+      font-family: var(--font-serif);
+      font-size: clamp(0.92rem, 1.3vw, 1.12rem);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .arch-tech {
+      font-family: var(--font-mono);
+      font-size: clamp(0.62rem, 0.86vw, 0.74rem);
+      color: var(--brand-primary);
+      margin-top: 2px;
+    }
+
+    .arch-detail {
+      font-size: clamp(0.7rem, 1vw, 0.86rem);
+      line-height: 1.38;
+      color: var(--text-secondary);
+    }
+
+    .schema-layout {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: clamp(0.5rem, 1.2vh, 0.85rem);
+    }
+
+    .schema-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(0.45rem, 1vw, 0.75rem);
+    }
+
+    .schema-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 6px;
+      padding: clamp(0.5rem, 1.1vh, 0.78rem) clamp(0.6rem, 1.1vw, 0.85rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.15rem, 0.4vh, 0.3rem);
+    }
+
+    .schema-name {
+      font-family: var(--font-mono);
+      font-size: clamp(0.74rem, 1.05vw, 0.9rem);
+      font-weight: 600;
+      color: var(--brand-primary);
+    }
+
+    .schema-keys {
+      font-family: var(--font-mono);
+      font-size: clamp(0.56rem, 0.76vw, 0.66rem);
+      color: var(--text-secondary);
+      line-height: 1.32;
+    }
+
+    .schema-note {
+      font-size: clamp(0.64rem, 0.88vw, 0.76rem);
+      color: var(--text-muted);
+      line-height: 1.3;
+    }
+
+    .code-band, .code-panel {
+      background: #14191F;
+      color: #E7EEF2;
+      border-radius: 6px;
+      border: 1px solid #28343E;
+      padding: clamp(0.55rem, 1.25vh, 0.95rem) clamp(0.85rem, 1.5vw, 1.25rem);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: clamp(0.3rem, 0.7vh, 0.5rem);
+    }
+
+    .code-panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid #2A3640;
+      padding-bottom: clamp(0.25rem, 0.6vh, 0.45rem);
+    }
+
+    .code-label {
+      font-family: var(--font-mono);
+      font-size: clamp(0.58rem, 0.8vw, 0.7rem);
+      letter-spacing: 0.06em;
+      color: #8FC4CE;
+    }
+
+    .code-badge {
+      font-family: var(--font-mono);
+      font-size: clamp(0.56rem, 0.76vw, 0.66rem);
+      background: rgba(200, 90, 23, 0.22);
+      color: #F4A26E;
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    .code-pre {
+      font-family: var(--font-mono);
+      font-size: clamp(0.6rem, 0.86vw, 0.74rem);
+      line-height: 1.48;
+      white-space: pre-wrap;
+      overflow: hidden;
+    }
+
+    .flow-row {
+      flex: 1;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: clamp(0.65rem, 1.3vw, 1rem);
+      align-content: center;
+      align-items: stretch;
+    }
+
+    .flow-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-top: 3px solid var(--brand-primary);
+      border-radius: 6px;
+      padding: clamp(0.7rem, 1.5vh, 1.15rem) clamp(0.75rem, 1.3vw, 1.05rem);
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.3rem, 0.8vh, 0.55rem);
+    }
+
+    .flow-num {
+      font-family: var(--font-mono);
+      font-size: clamp(1rem, 1.65vw, 1.4rem);
+      font-weight: 600;
+      color: var(--accent-warm);
+    }
+
+    .flow-title {
+      font-family: var(--font-serif);
+      font-weight: 600;
+      font-size: clamp(0.9rem, 1.3vw, 1.1rem);
+      color: var(--text-primary);
+    }
+
+    .flow-desc {
+      font-size: clamp(0.7rem, 1vw, 0.85rem);
+      line-height: 1.42;
+      color: var(--text-secondary);
+    }
+
+    /* ===========================================
+       CHART, CHECKS & FOOTNOTE
+       =========================================== */
+    .bar-chart {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.45rem, 1.1vh, 0.75rem);
+      margin-top: clamp(0.25rem, 0.6vh, 0.45rem);
+    }
+
+    .bar-row {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .bar-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: clamp(0.68rem, 0.96vw, 0.82rem);
+    }
+
+    .bar-label {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+
+    .bar-val {
+      font-family: var(--font-mono);
+      color: var(--brand-primary);
+      font-weight: 600;
+    }
+
+    .bar-track {
+      width: 100%;
+      height: clamp(8px, 1.2vh, 11px);
+      background: var(--bg-subtle);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .bar-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--brand-primary), #1A7085);
+      border-radius: 999px;
+    }
+
+    .checks-list {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(0.35rem, 0.85vh, 0.6rem);
+      margin-top: clamp(0.25rem, 0.6vh, 0.45rem);
+    }
+
+    .check-row {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-left: 3px solid var(--status-success);
+      border-radius: 4px;
+      padding: clamp(0.35rem, 0.8vh, 0.55rem) clamp(0.55rem, 1vw, 0.8rem);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .check-cmd {
+      font-family: var(--font-mono);
+      font-size: clamp(0.62rem, 0.88vw, 0.76rem);
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .check-res {
+      font-size: clamp(0.64rem, 0.88vw, 0.76rem);
+      color: var(--status-success);
+    }
+
+    .footnote-bar {
+      display: flex;
+      align-items: center;
+      gap: clamp(0.5rem, 1vw, 0.85rem);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-hairline);
+      border-radius: 5px;
+      padding: clamp(0.4rem, 0.9vh, 0.65rem) clamp(0.65rem, 1.2vw, 1rem);
+      flex-shrink: 0;
+    }
+
+    .footnote-label {
+      font-family: var(--font-mono);
+      font-size: clamp(0.56rem, 0.78vw, 0.68rem);
+      font-weight: 600;
+      background: var(--bg-tinted);
+      color: var(--brand-primary);
+      padding: 2px 7px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .footnote-text {
+      font-size: clamp(0.68rem, 0.94vw, 0.8rem);
+      color: var(--text-secondary);
+      line-height: 1.35;
+    }
+
+    /* ===========================================
+       INLINE EDITING HOTZONE & CONTROLLER UI
+       (JS-controlled visibility with 400ms grace period)
+       =========================================== */
+    .edit-hotzone {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 96px;
+      height: 72px;
+      z-index: 10000;
+      cursor: pointer;
+    }
+
+    .edit-toolbar {
+      position: fixed;
+      top: clamp(0.6rem, 1.4vh, 1rem);
+      left: clamp(0.6rem, 1.4vw, 1.2rem);
+      z-index: 10001;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: 6px;
+      padding: 5px 8px;
+      box-shadow: 0 6px 20px rgba(15, 76, 92, 0.12);
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .edit-toolbar.show,
+    .edit-toolbar.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .edit-btn {
+      font-family: var(--font-mono);
+      font-size: 11px;
+      font-weight: 500;
+      border: 1px solid var(--border-hairline);
+      background: var(--bg-subtle);
+      color: var(--text-primary);
+      padding: 4px 9px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+
+    .edit-btn.primary {
+      background: var(--brand-primary);
+      border-color: var(--brand-primary);
+      color: #FFFFFF;
+    }
+
+    .editing-active .editable {
+      outline: 1px dashed rgba(15, 76, 92, 0.45);
+      outline-offset: 2px;
+      border-radius: 2px;
+    }
+
+    .editing-active .editable:focus {
+      outline: 2px solid var(--accent-warm);
+      background: rgba(253, 241, 233, 0.45);
+    }
+
+    .keyboard-hint {
+      position: fixed;
+      bottom: clamp(0.45rem, 1vh, 0.8rem);
+      right: clamp(0.8rem, 2vw, 1.8rem);
+      font-family: var(--font-mono);
+      font-size: clamp(0.56rem, 0.78vw, 0.68rem);
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.85);
+      border: 1px solid var(--border-hairline);
+      padding: 3px 9px;
+      border-radius: 4px;
+      z-index: 7500;
+    }
+
+    /* Responsive grid stacking on narrow mobile screens */
+    @media (max-width: 820px) {
+      .cover-stats,
+      .grid-2x2,
+      .grid-3col,
+      .split-2col,
+      .code-split-grid,
+      .flow-row,
+      .schema-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .arch-layer {
+        grid-template-columns: 1fr;
+        gap: 0.25rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Progress Indicator -->
+  <div class="progress-bar" id="progressBar" aria-hidden="true"></div>
+
+  <!-- Right-side Slide Navigation Dots -->
+  <nav class="nav-dots" id="navDots" aria-label="Slide navigation"></nav>
+
+  <!-- Subtle Inline Editing Trigger & Controls (Hotkey: E) -->
+  <div class="edit-hotzone" id="editHotzone" title="Hover or press E to toggle text editing"></div>
+  <div class="edit-toolbar" id="editToolbar">
+    <button type="button" class="edit-btn primary" id="editToggleBtn">Edit Text (E)</button>
+    <button type="button" class="edit-btn" id="exportHtmlBtn">Export HTML</button>
+    <button type="button" class="edit-btn" id="resetEditsBtn">Reset</button>
+  </div>
+
+  <!-- Presentation Container -->
+  <main id="presentationRoot">
+    
+    <section
+      class="slide cover-slide"
+      id="slide-1"
+      aria-label="Slide 1: Meridian Clinics Outpatient Platform"
+    >
+      <div class="slide-content">
+        
+        <div class="cover-shell">
+          <div class="cover-main">
+            <div class="brand-lockup reveal">
+              <span class="brand-mark" aria-hidden="true">
+                <svg viewBox="0 0 20 20" fill="none">
+                  <path d="M10 3.5V16.5M3.5 10H16.5" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/>
+                </svg>
+              </span>
+              <span class="kicker editable">TECHNICAL ARCHITECTURE &amp; PRODUCT WALKTHROUGH</span>
+            </div>
+            <h1 class="cover-title editable reveal">Meridian Clinics Outpatient Platform</h1>
+            <p class="cover-subtitle editable reveal">Multi-branch scheduling, login-first patient booking, and role-isolated clinical operations across 5 Chicago facilities and 22 physicians.</p>
+            <div class="cover-meta-bar reveal">
+              <span class="meta-pill editable">Meridian Clinic Network (Chicago CMS NPPES Dataset)</span>
+              <span class="meta-pill editable">Next.js 16.4.6 · Prisma 7.10 · TypeScript</span>
+              <span class="meta-pill editable">December 2026</span>
+            </div>
+          </div>
+          <div class="cover-stats reveal">
+            
+              <div class="stat-tile">
+                <div class="stat-value editable">5</div>
+                <div class="stat-label editable">Chicago Clinic Branches (IL-1 to IL-5)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-value editable">22</div>
+                <div class="stat-label editable">CMS NPPES Physicians (110 Weekly Shifts)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-value editable">4</div>
+                <div class="stat-label editable">Strict Role Portals (Patient, Desk, Doctor, Admin)</div>
+              </div>
+              <div class="stat-tile">
+                <div class="stat-value editable">0</div>
+                <div class="stat-label editable">Permitted Active Double-Booked Slots</div>
+              </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-2"
+      aria-label="Slide 2: Four Scheduling Problems Solved in One Stack"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">01 · OPERATIONAL CONTEXT &amp; DESIGN GOALS</span>
+            <span class="slide-folio">02 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Four Scheduling Problems Solved in One Stack</h2>
+          <p class="slide-subtitle editable">Regional clinic chains lose capacity when branch calendars stay siloed and receptionists rely on shared logins.</p>
+        </header>
+        <div class="grid-2x2 reveal">
+          
+            <article class="panel-card panel-card-accent">
+              <span class="card-tag editable">RACE SAFETY</span>
+              <h3 class="card-heading editable">Prevent Concurrent Double-Booking</h3>
+              <p class="card-body editable">Two patients selecting the same open time slot must resolve deterministically: one 201 confirmation and one 409 conflict with live cross-branch alternatives.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">IDENTITY BOUNDARY</span>
+              <h3 class="card-heading editable">Require Login Before Booking</h3>
+              <p class="card-body editable">Online visitors must authenticate as a Patient before loading /book or calling POST /api/appointments. Anonymous booking requests stop at 307 redirect or HTTP 401.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">PORTAL ISOLATION</span>
+              <h3 class="card-heading editable">Separate Patient and Staff Entry</h3>
+              <p class="card-body editable">Patients sign in at /login, while Front Desk, Physicians, and Admins authenticate at /staff/login. Cross-portal sign-ins fail with HTTP 403.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">CLINICAL SCOPING</span>
+              <h3 class="card-heading editable">Restrict Physician Views to Own Schedule</h3>
+              <p class="card-body editable">Doctors only read their own daily schedule and their assigned patients' encounter history, with chain directories and other-doctor booking blocked at API level.</p>
+            </article>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-3"
+      aria-label="Slide 3: Live Network Topology: 5 Branches, 22 Physicians"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">02 · REAL CMS NPPES DATASET</span>
+            <span class="slide-folio">03 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Live Network Topology: 5 Branches, 22 Physicians</h2>
+          <p class="slide-subtitle editable">Populated via scripts/import-nppes.ts against CMS NPPES API v2.1 for Chicago providers, removing all demo credentials.</p>
+        </header>
+        <div class="table-frame reveal">
+          <table class="spec-table">
+            <thead>
+              <tr>
+                <th>Code</th><th>Clinic Organization</th><th>Hours</th><th>Physicians</th><th>Weekly Shifts</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td class="cell-code editable">IL-1</td><td class=" editable">1863fwd Care 2 Care Nfp</td><td class=" editable">08:00 - 18:00</td><td class=" editable">4 physicians</td><td class=" editable">20 shifts</td>
+                </tr>
+                <tr>
+                  <td class="cell-code editable">IL-2</td><td class=" editable">2001-15 N Parkside LLC</td><td class=" editable">08:00 - 18:00</td><td class=" editable">8 physicians</td><td class=" editable">40 shifts</td>
+                </tr>
+                <tr>
+                  <td class="cell-code editable">IL-3</td><td class=" editable">312 Psych Services Pllc</td><td class=" editable">08:00 - 18:00</td><td class=" editable">3 physicians</td><td class=" editable">15 shifts</td>
+                </tr>
+                <tr>
+                  <td class="cell-code editable">IL-4</td><td class=" editable">4d Care Assist Foundation</td><td class=" editable">08:00 - 18:00</td><td class=" editable">4 physicians</td><td class=" editable">20 shifts</td>
+                </tr>
+                <tr>
+                  <td class="cell-code editable">IL-5</td><td class=" editable">4gconcepts</td><td class=" editable">08:00 - 18:00</td><td class=" editable">3 physicians</td><td class=" editable">15 shifts</td>
+                </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="footnote-bar reveal">
+          <span class="footnote-label">SYSTEM SPEC</span>
+          <p class="footnote-text editable">Slot policy configured per physician: 18 providers on 20-minute appointments, 4 providers on 30-minute appointments. Total: 110 active DoctorSchedule rows.</p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-4"
+      aria-label="Slide 4: Full-Stack TypeScript Pipeline Without External Brokers"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">03 · RUNTIME ARCHITECTURE</span>
+            <span class="slide-folio">04 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Full-Stack TypeScript Pipeline Without External Brokers</h2>
+          <p class="slide-subtitle editable">Single deployable Next.js 16.4.6 application backed by Prisma 7, Zod validation, and SQLite transactional locking.</p>
+        </header>
+        <div class="arch-stack reveal">
+          
+            <div class="arch-layer arch-layer-1">
+              <div class="arch-index">01</div>
+              <div class="arch-head">
+                <h3 class="arch-name editable">Presentation Tier</h3>
+                <div class="arch-tech editable">React 19.3 · Next.js App Router · Tailwind CSS v4 · Recharts 3.11</div>
+              </div>
+              <p class="arch-detail editable">Server-rendered portal shells feed typed payloads to interactive Desk, Doctor, Admin, and Patient booking clients.</p>
+            </div>
+            <div class="arch-layer arch-layer-2">
+              <div class="arch-index">02</div>
+              <div class="arch-head">
+                <h3 class="arch-name editable">Edge Request Gate</h3>
+                <div class="arch-tech editable">src/proxy.ts (Next.js 16 Proxy Convention)</div>
+              </div>
+              <p class="arch-detail editable">Verifies HS256 JWT cookies before route handlers execute, splitting public/patient paths from staff/admin routes.</p>
+            </div>
+            <div class="arch-layer arch-layer-3">
+              <div class="arch-index">03</div>
+              <div class="arch-head">
+                <h3 class="arch-name editable">API &amp; Domain Tier</h3>
+                <div class="arch-tech editable">Route Handlers · Zod 4.6 · bcryptjs · jose JWT · rate-limit.ts</div>
+              </div>
+              <p class="arch-detail editable">Enforces role ACLs, 10-attempt failure throttles, slot math in slots.ts, and serialized booking rules in appointments.ts.</p>
+            </div>
+            <div class="arch-layer arch-layer-4">
+              <div class="arch-index">04</div>
+              <div class="arch-head">
+                <h3 class="arch-name editable">Persistence Tier</h3>
+                <div class="arch-tech editable">Prisma Client 7.10.1 · @prisma/adapter-better-sqlite3 · dev.db</div>
+              </div>
+              <p class="arch-detail editable">WAL-ready SQLite relational tables plus partial unique constraint idx_active_doctor_slot protecting active visit times.</p>
+            </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-5"
+      aria-label="Slide 5: Eight Relational Models with Partial Slot Uniqueness"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">04 · DATA MODEL &amp; INDEXING</span>
+            <span class="slide-folio">05 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Eight Relational Models with Partial Slot Uniqueness</h2>
+          <p class="slide-subtitle editable">Cancelled and rescheduled visits stay on record for analytics while immediately releasing database slot constraints.</p>
+        </header>
+        <div class="schema-layout reveal">
+          <div class="schema-grid">
+            
+              <div class="schema-card">
+                <div class="schema-name editable">User</div>
+                <div class="schema-keys editable">id, email (unique), role, clinicId?, doctorId?, patientId?</div>
+                <div class="schema-note editable">Links login credentials and role scopes.</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name editable">Clinic</div>
+                <div class="schema-keys editable">id, code (unique), openTime, closeTime, isActive</div>
+                <div class="schema-note editable">5 Chicago branches operating 08:00 to 18:00.</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name editable">Doctor</div>
+                <div class="schema-keys editable">id, clinicId, specialty, slotDurationMin (20|30)</div>
+                <div class="schema-note editable">Primary facility and default visit length.</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name editable">DoctorSchedule</div>
+                <div class="schema-keys editable">unique(doctorId, clinicId, dayOfWeek)</div>
+                <div class="schema-note editable">Supports multi-branch weekly shift rotation.</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name editable">Patient</div>
+                <div class="schema-keys editable">id, email (unique), phone, dateOfBirth?, source</div>
+                <div class="schema-note editable">Verified on self-registration against phone/DOB.</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name editable">Appointment</div>
+                <div class="schema-keys editable">bookingCode (unique), status, source, reminderStatus</div>
+                <div class="schema-note editable">7 lifecycle states from BOOKED to NO_SHOW.</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name editable">ReminderLog</div>
+                <div class="schema-keys editable">appointmentId, channel (SMS|EMAIL), windowType</div>
+                <div class="schema-note editable">Tracks 24H and 2H pre-visit dispatches.</div>
+              </div>
+              <div class="schema-card">
+                <div class="schema-name editable">ImportBatch</div>
+                <div class="schema-keys editable">uploadedById, type (PATIENTS|HISTORY), row counts</div>
+                <div class="schema-note editable">Audit ledger for admin CSV onboarding.</div>
+              </div>
+          </div>
+          <div class="code-band">
+            <span class="code-label">PARTIAL UNIQUE SLOT INDEX (SQLite)</span>
+            <pre class="code-pre"><code>CREATE UNIQUE INDEX &quot;idx_active_doctor_slot&quot;
+  ON &quot;Appointment&quot;(&quot;doctorId&quot;, &quot;appointmentDate&quot;, &quot;startTime&quot;)
+  WHERE &quot;status&quot; NOT IN ('CANCELLED', 'RESCHEDULED');</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-6"
+      aria-label="Slide 6: Bidirectional Routing Isolation Across Login Portals"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">05 · PORTAL SEPARATION ARCHITECTURE</span>
+            <span class="slide-folio">06 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Bidirectional Routing Isolation Across Login Portals</h2>
+          <p class="slide-subtitle editable">Unauthenticated requests, staff tokens, and patient tokens follow separated entry points and fallback destinations.</p>
+        </header>
+        <div class="table-frame reveal">
+          <table class="spec-table compact-table">
+            <thead>
+              <tr>
+                <th>Actor State</th><th>/ &amp; /manage</th><th>/book &amp; /my-appointments</th><th>/login &amp; /register</th><th>/staff/login, /admin, /desk, /doctor</th>
+              </tr>
+            </thead>
+            <tbody>
+              
+                <tr>
+                  <td class="cell-strong editable">Guest (Unauthenticated)</td><td class="cell-mono editable">Allowed (200)</td><td class="cell-mono editable">307 -&gt; /login?next=...</td><td class="cell-mono editable">Allowed (200)</td><td class="cell-mono editable">307 -&gt; /staff/login?next=...</td>
+                </tr>
+                <tr>
+                  <td class="cell-strong editable">PATIENT Session</td><td class="cell-mono editable">Allowed (200)</td><td class="cell-mono editable">Allowed (200)</td><td class="cell-mono editable">307 -&gt; /my-appointments</td><td class="cell-mono editable">307 -&gt; /my-appointments</td>
+                </tr>
+                <tr>
+                  <td class="cell-strong editable">FRONT_DESK Session</td><td class="cell-mono editable">307 -&gt; /desk</td><td class="cell-mono editable">307 -&gt; /desk</td><td class="cell-mono editable">307 -&gt; /desk</td><td class="cell-mono editable">/desk allowed; others 307 -&gt; /desk</td>
+                </tr>
+                <tr>
+                  <td class="cell-strong editable">DOCTOR Session</td><td class="cell-mono editable">307 -&gt; /doctor</td><td class="cell-mono editable">307 -&gt; /doctor</td><td class="cell-mono editable">307 -&gt; /doctor</td><td class="cell-mono editable">/doctor allowed; others 307 -&gt; /doctor</td>
+                </tr>
+                <tr>
+                  <td class="cell-strong editable">ADMIN Session</td><td class="cell-mono editable">307 -&gt; /admin</td><td class="cell-mono editable">307 -&gt; /admin</td><td class="cell-mono editable">307 -&gt; /admin</td><td class="cell-mono editable">/admin/* &amp; /desk allowed</td>
+                </tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="footnote-bar reveal">
+          <span class="footnote-label">AUTH API GATE</span>
+          <p class="footnote-text editable">POST /api/auth/login accepts portal ('PATIENT' | 'STAFF'), returning HTTP 403 if credentials belong to the opposite portal.</p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-7"
+      aria-label="Slide 7: JWT Session Integrity, Rate Limits, and Profile Guard"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">06 · AUTHENTICATION &amp; ABUSE CONTROLS</span>
+            <span class="slide-folio">07 / 18</span>
+          </div>
+          <h2 class="slide-title editable">JWT Session Integrity, Rate Limits, and Profile Guard</h2>
+          <p class="slide-subtitle editable">Stateless signed cookies pair with explicit rate buckets and identity matching during patient self-registration.</p>
+        </header>
+        <div class="split-2col reveal">
+          <section class="panel-card">
+            <h3 class="split-title editable">Cookie &amp; Password Pipeline</h3>
+            <ul class="editorial-list">
+              <li class="editable">Passwords hashed with bcryptjs; demo login drawers disabled when DISABLE_DEMO_CREDENTIALS is true.</li><li class="editable">clinic_session stores an HS256 JWT via jose with a 12-hour TTL (43,200 seconds).</li><li class="editable">Production startup rejects any AUTH_SECRET under 32 characters to avoid weak key signing.</li><li class="editable">SignOutButton clears the httpOnly cookie and routes patients to /login or staff to /staff/login.</li>
+            </ul>
+          </section>
+          <section class="panel-card panel-card-tinted">
+            <h3 class="split-title editable">Throttling &amp; Registration Safeguards</h3>
+            <ul class="editorial-list">
+              <li class="editable">rate-limit.ts enforces 10 failed attempts per 5 minutes on /api/auth/login, /register, and /lookup.</li><li class="editable">Blocked traffic receives HTTP 429 with a calculated Retry-After header in seconds; bucket store caps at 2,000 keys.</li><li class="editable">Self-registration links an existing imported Patient row only when normalized phone and optional DOB match.</li><li class="editable">Failed phone verification aborts the Prisma transaction with HTTP 409, preventing account hijacking.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-8"
+      aria-label="Slide 8: Zero-Leakage Isolation for Attending Physicians"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">07 · PHYSICIAN PRIVACY BOUNDARY</span>
+            <span class="slide-folio">08 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Zero-Leakage Isolation for Attending Physicians</h2>
+          <p class="slide-subtitle editable">Logged-in doctors cannot inspect peer schedules, query chain directories, or submit bookings for other clinicians.</p>
+        </header>
+        <div class="code-split-grid reveal">
+          <section class="panel-card">
+            <h3 class="split-title">Enforced Isolation Boundaries</h3>
+            <ul class="editorial-list">
+              <li class="editable">Edge proxy and SSR page guards redirect DOCTOR sessions away from /, /book, /manage, /admin, and /desk.</li><li class="editable">GET /api/clinics, GET /api/availability, POST /api/appointments, and POST /api/appointments/lookup return HTTP 403 for DOCTOR.</li><li class="editable">GET /api/doctor/day scopes every query to sessionUser.doctorId across that doctor's assigned shifts.</li><li class="editable">GET /api/doctor/patients/[patientId]/history checks prior encounter ownership before returning visit notes.</li>
+            </ul>
+          </section>
+          <section class="code-panel">
+            <div class="code-panel-bar">
+              <span class="code-label">src/app/api/appointments/route.ts</span>
+              <span class="code-badge">HTTP 401 / 403</span>
+            </div>
+            <pre class="code-pre"><code>const auth = await requireAuth([ROLES.PATIENT, ROLES.ADMIN, ROLES.FRONT_DESK]);
+if (!auth.ok) {
+  const { response: doctorBlocked } = await blockRoles(
+    [ROLES.DOCTOR],
+    &quot;Doctors cannot book appointments for other physicians from the doctor portal.&quot;
+  );
+  if (doctorBlocked) return doctorBlocked;
+  return auth.response;
+}</code></pre>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-9"
+      aria-label="Slide 9: Wall-Clock Availability &amp; Cross-Clinic Overflow"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">08 · REAL-TIME SLOT ARITHMETIC</span>
+            <span class="slide-folio">09 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Wall-Clock Availability &amp; Cross-Clinic Overflow</h2>
+          <p class="slide-subtitle editable">getAvailableSlots in src/lib/slots.ts computes open intervals without UTC timezone shifts and suggests backup branches.</p>
+        </header>
+        <div class="split-2col reveal">
+          <section class="panel-card">
+            <h3 class="split-title editable">Deterministic Slot Generation</h3>
+            <ul class="editorial-list">
+              <li class="editable">Local YYYY-MM-DD strings map directly to clinic dayOfWeek (0-6) without browser-to-server UTC drift.</li><li class="editable">Shifts slice into 20-minute or 30-minute intervals between startTime and endTime while excluding 12:40 - 13:20 midday breaks.</li><li class="editable">Today's elapsed slots (startTime &lt;= current HH:mm) filter out for online patients unless Front Desk requests includePastToday.</li><li class="editable">Active bookings remove overlapping candidate intervals via intervalsOverlap(startA, endA, startB, endB).</li>
+            </ul>
+          </section>
+          <section class="panel-card panel-card-tinted">
+            <h3 class="split-title editable">Cross-Clinic Fallback Lookup</h3>
+            <ul class="editorial-list">
+              <li class="editable">Zero open slots at a chosen branch or doctor automatically triggers findCrossClinicAlternatives.</li><li class="editable">Queries active shifts across sibling clinics for the same date and medical specialty, returning up to 4 physicians.</li><li class="editable">UI displays clickable fallback slots inside BookingWizard Step 1 and DeskBoardClient.</li><li class="editable">Lets patients accept an open slot nearby instead of dropping off at zero availability.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-10"
+      aria-label="Slide 10: Atomic Transaction Sequence for Every Booking"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">09 · ANTI-DOUBLE-BOOKING PIPELINE</span>
+            <span class="slide-folio">10 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Atomic Transaction Sequence for Every Booking</h2>
+          <p class="slide-subtitle editable">Application overlap checks and SQLite's partial unique index close the race window between simultaneous HTTP requests.</p>
+        </header>
+        <div class="flow-row reveal">
+          
+            <div class="flow-card">
+              <div class="flow-num">01</div>
+              <h3 class="flow-title editable">Auth &amp; Schema Parse</h3>
+              <p class="flow-desc editable">requireAuth validates PATIENT, FRONT_DESK, or ADMIN; Zod validates local YYYY-MM-DD and HH:mm formats.</p>
+            </div>
+            <div class="flow-card">
+              <div class="flow-num">02</div>
+              <h3 class="flow-title editable">Shift &amp; Daily Limits</h3>
+              <p class="flow-desc editable">Checks active DoctorSchedule for target date and enforces patient single-active-booking-per-day constraints.</p>
+            </div>
+            <div class="flow-card">
+              <div class="flow-num">03</div>
+              <h3 class="flow-title editable">Interval Overlap Scan</h3>
+              <p class="flow-desc editable">assertNoSlotOverlap checks non-cancelled appointments so off-grid 10m/30m overlaps fail cleanly with 409.</p>
+            </div>
+            <div class="flow-card">
+              <div class="flow-num">04</div>
+              <h3 class="flow-title editable">Unique Index Commit</h3>
+              <p class="flow-desc editable">INSERT hits idx_active_doctor_slot; runBookingTransaction retries BK- hex collisions up to 3 attempts.</p>
+            </div>
+        </div>
+        <div class="footnote-bar reveal">
+          <span class="footnote-label">INTERVAL CONTRACT</span>
+          <p class="footnote-text editable">Adjacent intervals (09:00-09:20 followed by 09:20-09:40) are permitted cleanly; identical or overlapping intervals return HTTP 409 with live alternatives.</p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-11"
+      aria-label="Slide 11: Login-First Booking Flow (/login -&gt; /register -&gt; /book)"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">10 · PRODUCT WALKTHROUGH: PATIENT PORTAL</span>
+            <span class="slide-folio">11 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Login-First Booking Flow (/login -&gt; /register -&gt; /book)</h2>
+          <p class="slide-subtitle editable">Anonymous visitors authenticate before entering the booking wizard, carrying their selected clinic through registration or login.</p>
+        </header>
+        <div class="grid-3col reveal">
+          
+            <article class="panel-card">
+              <span class="card-tag editable">Guest Entry</span>
+              <h3 class="route-title editable">GET / &amp; /login</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">Landing hero shows branch clinic hours and routes guests to /login?next=%2Fbook.</li><li class="editable">Clicking a clinic card preserves ?clinicId=... in the next query parameter.</li><li class="editable">AppHeader hides Book Visit until signed in as PATIENT.</li>
+              </ul>
+            </article>
+            <article class="panel-card">
+              <span class="card-tag editable">New Patient Onboarding</span>
+              <h3 class="route-title editable">POST /api/auth/register</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">Creates linked Patient and User records inside one Prisma transaction.</li><li class="editable">Issues clinic_session cookie immediately upon registration.</li><li class="editable">Redirects straight to /book (with clinic filter preserved).</li>
+              </ul>
+            </article>
+            <article class="panel-card">
+              <span class="card-tag editable">Authenticated Wizard</span>
+              <h3 class="route-title editable">GET /book &amp; POST /api/appointments</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">4-step flow: Physician/Date filter -&gt; Open Slot -&gt; Profile Review -&gt; BK- Ticket.</li><li class="editable">Guest name/email/phone inputs are removed; binds to sessionUser.patientId.</li><li class="editable">Direct link from ticket opens /my-appointments.</li>
+              </ul>
+            </article>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-12"
+      aria-label="Slide 12: Self-Service Verification &amp; Appointment Portal"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">11 · PRODUCT WALKTHROUGH: SELF-SERVICE</span>
+            <span class="slide-folio">12 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Self-Service Verification &amp; Appointment Portal</h2>
+          <p class="slide-subtitle editable">Signed-in patients manage all visits at /my-appointments; guests with a booking reference use /manage verification.</p>
+        </header>
+        <div class="split-2col reveal">
+          <section class="panel-card">
+            <h3 class="split-title editable">My Appointments (/my-appointments)</h3>
+            <ul class="editorial-list">
+              <li class="editable">Separates upcoming active visits (BOOKED, CHECKED_IN, IN_PROGRESS) from historical visits.</li><li class="editable">Displays BK-XXXXXX reference code, branch address, physician specialty, and reminder status badge.</li><li class="editable">RescheduleModal loads live /api/availability slots across clinics and executes atomic PATCH reschedule.</li><li class="editable">CancelModal captures reason and releases the doctor's slot immediately.</li>
+            </ul>
+          </section>
+          <section class="panel-card panel-card-tinted">
+            <h3 class="split-title editable">Verification Lookup (/manage)</h3>
+            <ul class="editorial-list">
+              <li class="editable">Verifies bookingCode (case-insensitive) plus normalized phone digits OR exact email via /api/appointments/lookup.</li><li class="editable">Rate-limited at 10 failures per 5 minutes per IP to block booking code brute-force enumeration.</li><li class="editable">PATCH /api/appointments/[id]/reschedule validates target slot overlap and links old visit as RESCHEDULED.</li><li class="editable">PATCH /api/appointments/[id]/cancel validates ownership before setting CANCELLED status.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-13"
+      aria-label="Slide 13: Front Desk Live Board &amp; Walk-In Triage (/desk)"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">12 · PRODUCT WALKTHROUGH: RECEPTION QUEUE</span>
+            <span class="slide-folio">13 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Front Desk Live Board &amp; Walk-In Triage (/desk)</h2>
+          <p class="slide-subtitle editable">Built at a 768px tablet breakpoint for clinic receptionists handling live arrivals, phone bookings, and overflow.</p>
+        </header>
+        <div class="grid-3col reveal">
+          
+            <article class="panel-card">
+              <span class="card-tag editable">Live Branch Queue</span>
+              <h3 class="route-title editable">GET /desk &amp; /api/desk/queue</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">Displays checked-in, booked, in-progress, and no-show patients for the selected clinic and date.</li><li class="editable">KPI counters track arrivals, active rooms, open slots, and completion counts.</li>
+              </ul>
+            </article>
+            <article class="panel-card">
+              <span class="card-tag editable">State Transitions</span>
+              <h3 class="route-title editable">PATCH /api/desk/appointments/[id]/status</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">One-click Check In, Start Visit, Complete, Cancel, and No-Show recovery actions.</li><li class="editable">Admin and Front Desk roles share queue access while Doctors are excluded.</li>
+              </ul>
+            </article>
+            <article class="panel-card">
+              <span class="card-tag editable">Walk-In &amp; Phone Booking</span>
+              <h3 class="route-title editable">WalkInBookingModal</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">Autocomplete patient lookup via GET /api/desk/patients.</li><li class="editable">Books WALK_IN or PHONE appointments with optional allowPastToday override.</li>
+              </ul>
+            </article>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-14"
+      aria-label="Slide 14: Single-Physician My Day Console (/doctor)"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">13 · PRODUCT WALKTHROUGH: PHYSICIAN WORKSPACE</span>
+            <span class="slide-folio">14 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Single-Physician My Day Console (/doctor)</h2>
+          <p class="slide-subtitle editable">Focused daily workflow displaying only the authenticated doctor's rooms, schedules, and patient history.</p>
+        </header>
+        <div class="split-2col reveal">
+          <section class="panel-card">
+            <h3 class="split-title editable">My Day Queue (DoctorDayClient.tsx)</h3>
+            <ul class="editorial-list">
+              <li class="editable">Aggregates the physician's shifts across one or multiple clinic locations for any chosen date.</li><li class="editable">Patient rows highlight CHECKED_IN readiness alongside visit reason and source channel.</li><li class="editable">Queries completedCount and noShowCount per patient in bulk via Prisma groupBy without N+1 calls.</li><li class="editable">Supports direct status progression (IN_PROGRESS, COMPLETED, NO_SHOW, or recovery).</li>
+            </ul>
+          </section>
+          <section class="panel-card panel-card-tinted">
+            <h3 class="split-title editable">Patient History Drawer (PatientHistoryDrawer.tsx)</h3>
+            <ul class="editorial-list">
+              <li class="editable">Lazy-fetches GET /api/doctor/patients/[patientId]/history on drawer open.</li><li class="editable">Verifies that the requested patient has an active or past encounter with the requesting doctor.</li><li class="editable">Shows chronological visit complaints, clinic location, status outcomes, and cancellation notes.</li><li class="editable">Contains zero booking controls or peer physician directory selectors.</li>
+            </ul>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-15"
+      aria-label="Slide 15: Network Analytics &amp; Utilization Reporting (/admin)"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">14 · PRODUCT WALKTHROUGH: OPERATIONS TELEMETRY</span>
+            <span class="slide-folio">15 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Network Analytics &amp; Utilization Reporting (/admin)</h2>
+          <p class="slide-subtitle editable">computeAdminAnalytics aggregates branch utilization, reminder ROI, and hourly no-show patterns across 5 time windows.</p>
+        </header>
+        <div class="grid-2x2 reveal">
+          
+            <article class="panel-card panel-card-accent">
+              <span class="card-tag editable">KPI TELEMETRY</span>
+              <h3 class="card-heading editable">Load, Realized Utilization &amp; No-Show Delta</h3>
+              <p class="card-body editable">Compares booked load %, completed visit utilization %, unreminded vs reminded NO_SHOW rates, and confirms 0 double-booked slots.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">BRANCH MATRIX</span>
+              <h3 class="card-heading editable">Per-Clinic &amp; Per-Physician Scorecards</h3>
+              <p class="card-body editable">Calculates exact scheduled capacity slots from active DoctorSchedule hours across 7d, 30d, 60d, upcoming, and all windows.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">DEMAND HEATMAP</span>
+              <h3 class="card-heading editable">Day-of-Week x Hour Grid</h3>
+              <p class="card-body editable">Maps appointment density and no-show clusters across Mon-Sun opening hours (08:00-18:00) to guide physician staffing shifts.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">CHANNEL BREAKDOWN</span>
+              <h3 class="card-heading editable">Source &amp; Complaint Attribution</h3>
+              <p class="card-body editable">Breaks volume and no-show rates down across ONLINE, PHONE, and WALK_IN bookings plus normalized chief visit reasons.</p>
+            </article>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-16"
+      aria-label="Slide 16: Admin Controls: Staff Passwords, Reminders &amp; CSV Onboarding"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">15 · REMINDERS, CSV IMPORT &amp; STAFF OPS</span>
+            <span class="slide-folio">16 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Admin Controls: Staff Passwords, Reminders &amp; CSV Onboarding</h2>
+          <p class="slide-subtitle editable">Three operational consoles let clinic administrators onboard branches, reset doctor passwords, and run reminder batches.</p>
+        </header>
+        <div class="grid-3col reveal">
+          
+            <article class="panel-card">
+              <span class="card-tag editable">Clinics &amp; Credential Lifecycle</span>
+              <h3 class="route-title editable">/admin/staff</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">Creates Front Desk accounts and adds Physicians with clinic schedules.</li><li class="editable">Set Password modal hashes new credentials directly for Doctors and Front Desk staff.</li>
+              </ul>
+            </article>
+            <article class="panel-card">
+              <span class="card-tag editable">Pre-Visit Dispatch Ledger</span>
+              <h3 class="route-title editable">/admin/reminders</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">Tracks upcoming visits across NONE -&gt; SCHEDULED -&gt; SENT -&gt; CONFIRMED states.</li><li class="editable">Dispatches 24H / 2H SMS or EMAIL logs into ReminderLog.</li>
+              </ul>
+            </article>
+            <article class="panel-card">
+              <span class="card-tag editable">Bulk CSV Ingestion</span>
+              <h3 class="route-title editable">/admin/import</h3>
+              <ul class="editorial-list compact-list">
+                <li class="editable">PapaParse previews PATIENTS or HISTORY CSVs client-side up to 500 rows per batch.</li><li class="editable">Records insertedRows, skippedRows, and validation errors in ImportBatch.</li>
+              </ul>
+            </article>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-17"
+      aria-label="Slide 17: NPPES Provider Distribution &amp; Automated Test Proof"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">16 · TELEMETRY &amp; VERIFICATION EVIDENCE</span>
+            <span class="slide-folio">17 / 18</span>
+          </div>
+          <h2 class="slide-title editable">NPPES Provider Distribution &amp; Automated Test Proof</h2>
+          <p class="slide-subtitle editable">Live SQLite counts and post-edit verification runs executed directly against the built Next.js 16 production server.</p>
+        </header>
+        <div class="code-split-grid reveal">
+          <section class="panel-card">
+            <h3 class="split-title">Physicians by Clinic Branch (Total: 22)</h3>
+            <div class="bar-chart">
+              
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span class="bar-label editable">IL-2 · Parkside LLC</span>
+                    <span class="bar-val editable">8 doctors</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: 100%;"></div>
+                  </div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span class="bar-label editable">IL-1 · Care 2 Care Nfp</span>
+                    <span class="bar-val editable">4 doctors</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: 50%;"></div>
+                  </div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span class="bar-label editable">IL-4 · Care Assist Found.</span>
+                    <span class="bar-val editable">4 doctors</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: 50%;"></div>
+                  </div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span class="bar-label editable">IL-3 · 312 Psych Pllc</span>
+                    <span class="bar-val editable">3 doctors</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: 37.5%;"></div>
+                  </div>
+                </div>
+                <div class="bar-row">
+                  <div class="bar-meta">
+                    <span class="bar-label editable">IL-5 · 4gconcepts</span>
+                    <span class="bar-val editable">3 doctors</span>
+                  </div>
+                  <div class="bar-track">
+                    <div class="bar-fill" style="width: 37.5%;"></div>
+                  </div>
+                </div>
+            </div>
+          </section>
+          <section class="panel-card panel-card-tinted">
+            <h3 class="split-title">Observed Verification Runs</h3>
+            <div class="checks-list">
+              
+                <div class="check-row">
+                  <span class="check-cmd editable">npm run lint</span>
+                  <span class="check-res editable">Passed (exit 0)</span>
+                </div>
+                <div class="check-row">
+                  <span class="check-cmd editable">npx tsc --noEmit</span>
+                  <span class="check-res editable">Passed (exit 0)</span>
+                </div>
+                <div class="check-row">
+                  <span class="check-cmd editable">npx vitest run tests/unit-core.test.ts</span>
+                  <span class="check-res editable">9 / 9 unit &amp; proxy portal checks passed</span>
+                </div>
+                <div class="check-row">
+                  <span class="check-cmd editable">npm run build</span>
+                  <span class="check-res editable">21 / 21 App Router routes compiled</span>
+                </div>
+                <div class="check-row">
+                  <span class="check-cmd editable">Live HTTP Suite (:3002)</span>
+                  <span class="check-res editable">Auth booking 401/201 + 307 redirects + 403 portal checks passed</span>
+                </div>
+            </div>
+          </section>
+        </div>
+        <div class="footnote-bar reveal">
+          <span class="footnote-label">TEST SCOPE NOTE</span>
+          <p class="footnote-text editable">Seeded Vitest suites and Playwright E2E reference demo emails and were updated for /staff/login and /book auth; not executed against the live NPPES dataset.</p>
+        </div>
+      </div>
+    </section>
+
+    <section
+      class="slide "
+      id="slide-18"
+      aria-label="Slide 18: Deployment Readiness &amp; Next Engineering Milestones"
+    >
+      <div class="slide-content">
+        
+        
+        <header class="slide-header reveal">
+          <div class="slide-header-meta">
+            <span class="kicker editable">17 · PRODUCTION ROADMAP &amp; SUMMARY</span>
+            <span class="slide-folio">18 / 18</span>
+          </div>
+          <h2 class="slide-title editable">Deployment Readiness &amp; Next Engineering Milestones</h2>
+          <p class="slide-subtitle editable">Prepared for multi-instance deployment while preserving deterministic scheduling correctness.</p>
+        </header>
+        <div class="grid-2x2 reveal">
+          
+            <article class="panel-card panel-card-accent">
+              <span class="card-tag editable">DATABASE PARITY</span>
+              <h3 class="card-heading editable">PostgreSQL + Managed Pool</h3>
+              <p class="card-body editable">Raw SQL in src/lib/analytics.ts uses portable patterns. Swap SQLite datasource to PostgreSQL and apply idx_active_doctor_slot migration.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">SHARED RATE STORE</span>
+              <h3 class="card-heading editable">Redis Rate Limiter</h3>
+              <p class="card-body editable">Replace the 2,000-entry globalThis bucket Map in src/lib/rate-limit.ts with Redis or Upstash so throttling shares state across containers.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">MESSAGING ADAPTERS</span>
+              <h3 class="card-heading editable">Live SMS &amp; Email Workers</h3>
+              <p class="card-body editable">Connect Twilio SMS and SendGrid webhooks to ReminderLog transitions and schedule 24H / 2H background cron jobs.</p>
+            </article>
+            <article class="panel-card ">
+              <span class="card-tag editable">LOCAL ENTRYPOINTS</span>
+              <h3 class="card-heading editable">Start Commands &amp; Portals</h3>
+              <p class="card-body editable">Start server via npm run build &amp;&amp; npm run start. Patient Portal at / and /login; Staff &amp; Physician Portal at /staff/login.</p>
+            </article>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <div class="keyboard-hint" aria-hidden="true">
+    Arrows / Space: Navigate · E: Edit Text
+  </div>
+
+  <script>
+    /* ===========================================
+       SLIDE PRESENTATION CONTROLLER
+       Handles IntersectionObserver animations, keyboard/wheel/touch
+       navigation, progress bar, and navigation dots.
+       =========================================== */
+    class SlidePresentation {
+      constructor() {
+        this.slides = Array.from(document.querySelectorAll('.slide'));
+        this.progressBar = document.getElementById('progressBar');
+        this.navDotsEl = document.getElementById('navDots');
+        this.currentIndex = 0;
+        this.wheelLocked = false;
+        this.touchStartY = 0;
+
+        this.buildNavDots();
+        this.setupObserver();
+        this.setupKeyboard();
+        this.setupWheelAndTouch();
+        this.updateProgress(0);
+      }
+
+      buildNavDots() {
+        this.dots = this.slides.map((slide, idx) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'nav-dot' + (idx === 0 ? ' active' : '');
+          btn.setAttribute('aria-label', 'Go to slide ' + (idx + 1));
+          btn.title = slide.getAttribute('aria-label') || 'Slide ' + (idx + 1);
+          btn.addEventListener('click', () => this.goTo(idx));
+          this.navDotsEl.appendChild(btn);
+          return btn;
+        });
+      }
+
+      setupObserver() {
+        if (!('IntersectionObserver' in window)) {
+          this.slides.forEach((s) => s.classList.add('visible'));
+          return;
+        }
+        const observer = new IntersectionObserver(
+          (entries) => {
+            entries.forEach((entry) => {
+              if (entry.isIntersecting) {
+                entry.target.classList.add('visible');
+                const idx = this.slides.indexOf(entry.target);
+                if (idx >= 0) {
+                  this.currentIndex = idx;
+                  this.updateProgress(idx);
+                }
+              }
+            });
+          },
+          { threshold: 0.52 }
+        );
+        this.slides.forEach((slide) => observer.observe(slide));
+        if (this.slides[0]) {
+          this.slides[0].classList.add('visible');
+        }
+      }
+
+      updateProgress(idx) {
+        const pct = this.slides.length > 1 ? (idx / (this.slides.length - 1)) * 100 : 100;
+        this.progressBar.style.width = pct + '%';
+        this.dots.forEach((dot, i) => dot.classList.toggle('active', i === idx));
+      }
+
+      goTo(idx) {
+        const clamped = Math.max(0, Math.min(this.slides.length - 1, idx));
+        this.slides[clamped].scrollIntoView({ behavior: 'smooth', block: 'start' });
+        this.currentIndex = clamped;
+        this.updateProgress(clamped);
+      }
+
+      setupKeyboard() {
+        document.addEventListener('keydown', (e) => {
+          if (e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true') {
+            return;
+          }
+          if (e.key === 'ArrowDown' || e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+            e.preventDefault();
+            this.goTo(this.currentIndex + 1);
+          } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft' || e.key === 'PageUp') {
+            e.preventDefault();
+            this.goTo(this.currentIndex - 1);
+          } else if (e.key === 'Home') {
+            e.preventDefault();
+            this.goTo(0);
+          } else if (e.key === 'End') {
+            e.preventDefault();
+            this.goTo(this.slides.length - 1);
+          }
+        });
+      }
+
+      setupWheelAndTouch() {
+        window.addEventListener(
+          'wheel',
+          (e) => {
+            if (Math.abs(e.deltaY) < 28 || this.wheelLocked) return;
+            this.wheelLocked = true;
+            this.goTo(this.currentIndex + (e.deltaY > 0 ? 1 : -1));
+            setTimeout(() => {
+              this.wheelLocked = false;
+            }, 420);
+          },
+          { passive: true }
+        );
+
+        window.addEventListener(
+          'touchstart',
+          (e) => {
+            if (e.touches[0]) this.touchStartY = e.touches[0].clientY;
+          },
+          { passive: true }
+        );
+
+        window.addEventListener(
+          'touchend',
+          (e) => {
+            if (!e.changedTouches[0]) return;
+            const deltaY = this.touchStartY - e.changedTouches[0].clientY;
+            if (Math.abs(deltaY) > 45) {
+              this.goTo(this.currentIndex + (deltaY > 0 ? 1 : -1));
+            }
+          },
+          { passive: true }
+        );
+      }
+    }
+
+    /* ===========================================
+       INLINE EDITOR CONTROLLER
+       Enables contenteditable text editing via E hotkey or top-left hotzone
+       with localStorage persistence and standalone HTML download export.
+       =========================================== */
+    class InlineEditor {
+      constructor() {
+        this.storageKey = 'meridian_clinics_tech_deck_v1';
+        this.isActive = false;
+        this.hideTimeout = null;
+        this.editables = Array.from(document.querySelectorAll('.editable'));
+        this.hotzone = document.getElementById('editHotzone');
+        this.toolbar = document.getElementById('editToolbar');
+        this.toggleBtn = document.getElementById('editToggleBtn');
+        this.exportBtn = document.getElementById('exportHtmlBtn');
+        this.resetBtn = document.getElementById('resetEditsBtn');
+
+        this.editables.forEach((el, idx) => {
+          el.dataset.editId = 'editable-' + idx;
+          el.dataset.defaultText = el.textContent;
+        });
+
+        this.restoreEdits();
+        this.bindEvents();
+      }
+
+      restoreEdits() {
+        try {
+          const saved = JSON.parse(localStorage.getItem(this.storageKey) || '{}');
+          this.editables.forEach((el) => {
+            const val = saved[el.dataset.editId];
+            if (typeof val === 'string') el.textContent = val;
+          });
+        } catch {
+          // Ignore malformed storage entries
+        }
+      }
+
+      saveEdits() {
+        const snapshot = {};
+        this.editables.forEach((el) => {
+          if (el.textContent !== el.dataset.defaultText) {
+            snapshot[el.dataset.editId] = el.textContent;
+          }
+        });
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(snapshot));
+        } catch {
+          // Storage quota exceeded or unavailable
+        }
+      }
+
+      toggleMode() {
+        this.isActive = !this.isActive;
+        document.body.classList.toggle('editing-active', this.isActive);
+        this.toolbar.classList.toggle('active', this.isActive);
+        this.toggleBtn.textContent = this.isActive ? 'Done Editing (E)' : 'Edit Text (E)';
+        this.editables.forEach((el) => {
+          el.setAttribute('contenteditable', this.isActive ? 'true' : 'false');
+        });
+      }
+
+      resetEdits() {
+        this.editables.forEach((el) => {
+          el.textContent = el.dataset.defaultText;
+        });
+        try {
+          localStorage.removeItem(this.storageKey);
+        } catch {}
+      }
+
+      exportHtml() {
+        const wasActive = this.isActive;
+        if (wasActive) this.toggleMode();
+        const blob = new Blob(['<!DOCTYPE html>\n' + document.documentElement.outerHTML], {
+          type: 'text/html;charset=utf-8',
+        });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'Meridian-Clinics-Technical-Presentation-Edited.html';
+        a.click();
+        URL.revokeObjectURL(url);
+        if (wasActive) this.toggleMode();
+      }
+
+      bindEvents() {
+        this.editables.forEach((el) => {
+          el.addEventListener('input', () => this.saveEdits());
+        });
+
+        this.toggleBtn.addEventListener('click', () => this.toggleMode());
+        this.resetBtn.addEventListener('click', () => this.resetEdits());
+        this.exportBtn.addEventListener('click', () => this.exportHtml());
+
+        this.hotzone.addEventListener('mouseenter', () => {
+          clearTimeout(this.hideTimeout);
+          this.toolbar.classList.add('show');
+        });
+        this.hotzone.addEventListener('mouseleave', () => {
+          this.hideTimeout = setTimeout(() => {
+            if (!this.isActive) this.toolbar.classList.remove('show');
+          }, 400);
+        });
+        this.toolbar.addEventListener('mouseenter', () => clearTimeout(this.hideTimeout));
+        this.toolbar.addEventListener('mouseleave', () => {
+          this.hideTimeout = setTimeout(() => {
+            if (!this.isActive) this.toolbar.classList.remove('show');
+          }, 400);
+        });
+        this.hotzone.addEventListener('click', () => this.toggleMode());
+
+        document.addEventListener('keydown', (e) => {
+          const isEditingElement = e.target && e.target.getAttribute && e.target.getAttribute('contenteditable') === 'true';
+          if ((e.key === 'e' || e.key === 'E') && !isEditingElement) {
+            e.preventDefault();
+            this.toggleMode();
+          }
+        });
+      }
+    }
+
+    new SlidePresentation();
+    new InlineEditor();
+  </script>
+</body>
+</html>
