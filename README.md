@@ -136,7 +136,7 @@ This repository includes [render.yaml](./render.yaml) and an idempotent boot scr
 ### Option B: Manual Render Web Service
 - **Runtime:** Node (`22.x`)
 - **Build Command:** `npm ci --include=dev && npm run build`
-- **Start Command:** `npm run start:render`
+- **Start Command:** `npm start` (or `npm run start:render`)
 - **Health Check Path:** `/api/health`
 - **Environment Variables:** `DATABASE_URL=file:./dev.db`, `AUTH_SECRET=<64-char hex>`, `FORCE_SECURE_COOKIES=true`, `DISABLE_DEMO_CREDENTIALS=true`
 - *(Note: Render Free plan uses an ephemeral filesystem so SQLite re-seeds automatically on restart; for permanent storage across deploys on a paid Render plan, attach a Persistent Disk at `/var/data` and set `DATABASE_URL=file:/var/data/clinic.db`.)*
